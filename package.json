@@ -1,0 +1,88 @@
+{
+  "name": "zhl",
+  "displayName": "ZHL Language (FTL Hyperspace)",
+  "description": "Language support for the proprietary .zhl files found in the FTL: Hyperspace source code.",
+  "version": "1.0.0",
+  "publisher": "FTL-Hyperspace",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FTL-Hyperspace/ZHL-VSCode.git"
+  },
+  "homepage": "https://github.com/FTL-Hyperspace/ZHL-VSCode#readme",
+  "bugs": {
+    "url": "https://github.com/FTL-Hyperspace/ZHL-VSCode/issues"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Linters"
+  ],
+  "keywords": [
+    "zhl",
+    "ftl",
+    "hyperspace",
+    "ftl-Hyperspace",
+    "FTL: Hyperspace"
+  ],
+  "icon": "icons/zhl.png",
+  "main": "./src/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "zhl",
+        "aliases": [
+          "ZHL",
+          "zhl"
+        ],
+        "extensions": [
+          ".zhl"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/zhl-file.svg",
+          "dark": "./icons/zhl-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "zhl",
+        "scopeName": "source.zhl",
+        "path": "./syntaxes/zhl.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.cpp": "cpp"
+        }
+      }
+    ],
+    "snippets": [
+      {
+        "language": "zhl",
+        "path": "./snippets/zhl.code-snippets"
+      }
+    ],
+    "configuration": {
+      "title": "ZHL",
+      "properties": {
+        "zhl.diagnostics.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Report errors in signatures, preprocessor directives and redirect/vtable declarations."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-grammar.js",
+    "test": "node scripts/build-grammar.js --check && node --test test/",
+    "package": "npm run build && vsce package"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}

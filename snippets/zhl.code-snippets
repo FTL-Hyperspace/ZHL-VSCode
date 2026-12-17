@@ -1,0 +1,62 @@
+{
+  "Signature and function": {
+    "prefix": "sig",
+    "body": ["\"${1:.}${2:5589e5}\":", "${3:__amd64} ${4:void} ${5:Class}::${6:Method}(${5} *this$7);$0"],
+    "description": "Signature line followed by a hooked function"
+  },
+  "Signature and variable": {
+    "prefix": "sigvar",
+    "body": ["\"!${1:8b0d}(????????)$2\":", "${3:Type} *${4:g_Name};$0"],
+    "description": "Signature with a capture followed by a global variable"
+  },
+  "Absolute address": {
+    "prefix": "addr",
+    "body": ["\"@${1:0}\":", "$0"],
+    "description": "@address signature, @0 for an unknown function"
+  },
+  "vtable block": {
+    "prefix": "vtable",
+    "body": ["\"!${1:c70424}(????????)\":", "vtable VTable_${2:Class};", "void ${2}::destructor(${2} *this);", "$0"],
+    "description": "vtable with functions by slot"
+  },
+  "vtable slot": {
+    "prefix": "slot",
+    "body": ["[${1:0}]:", "$0"],
+    "description": "Jump to vtable slot N"
+  },
+  "override": {
+    "prefix": "override",
+    "body": ["[${1:0}]:", "override ${2:void} ${3:Class}::${4:Method}(${3} *this$5);$0"],
+    "description": "Replace a vtable slot with a ZHL function"
+  },
+  "declare": {
+    "prefix": "declare",
+    "body": ["declare ${1:void} ${2:Class}::${3:Method}(${2} *this$4);$0"],
+    "description": "Function declared in the generated header, implemented in Hyperspace"
+  },
+  "redirect": {
+    "prefix": "redirect",
+    "body": ["\"${1:.}${2:55}\":", "redirect ${3|funcMode,sigMode,relMode|} void* ${4:Class}::${5:Name}()->{${6}};$0"],
+    "description": "Write a JMP from the match to the target"
+  },
+  "noop": {
+    "prefix": "noop",
+    "body": ["\"!${1:39d0}(${2:7d0b})\":", "noop void* ${3:Global__NOP__Name};$0"],
+    "description": "Replace the captured bytes with NOPs"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": ["struct ${1:Name} depends (${2:Dependency})", "{{", "\t$0", "}};"],
+    "description": "Struct block with embedded C++"
+  },
+  "#ifdef": {
+    "prefix": "#ifdef",
+    "body": ["#ifdef ${1:STEAM_1_6_13_BUILD}", "$0", "#endif"],
+    "description": "Conditional block"
+  },
+  "#if": {
+    "prefix": "#if",
+    "body": ["#if ${1:FTL_VERSION_NUM >= 10613}", "$0", "#endif"],
+    "description": "Conditional block"
+  }
+}

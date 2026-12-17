@@ -1,0 +1,77 @@
+// Every syntax element of a .zhl file. Hover a symbol or keyword for its documentation.
+
+struct ShipManager depends (ShipObject, Globals::Ellipse)
+{{
+	ShipManager(int shipId)
+	{
+		this->constructor(shipId);
+	}
+}};
+
+struct Pointf {{ float x; float y; }};
+
+"558bec83ec18833d??????????530f92c0":
+void PushRenderTarget();
+void PopRenderTarget();
+
+".!~^*e8(????????)>578d7c2408":
+__thiscall void ShipManager::CloneHealing(ShipManager *this);
+"8b81c8040000837828|.8b91c804000031c0":
+__thiscall bool ShipManager::IsCloaked(ShipManager *this);
+".440f28c485":
+static cleanup __amd64 std::vector<std::string> *BlueprintManager::ProcessStringList(rapidxml::xml_node<char> *node);
+
+int SomeFunction(int a<ecx>, int b, int c<edx>);
+Vector GetRenderPosition<esi>(int a, int b = 4);
+noHook __amd64 void DO_NOT_HOOK();
+
+"!68????????b9(????????)e8????????b9(????????)":
+Shader *g_ShaderColorOffset;
+reference int g_viewportW;
+"!f30fc2cf01488bbbf8020000f30f101d(???????\?)":
+offsetVariable GL_Color *Global_COLOR_GREEN;
+"!39d089d37d(????????)83c223":
+instruction uintptr_t Global__NOP__Ship_OnInit_0;
+"!39d07d0b(c6840d74fefeff01)":
+noop void* Global__Ship_OnInit;
+
+"@10000b978":
+void CApp::OnLoop();
+"@100190f7c+4":
+noop void* Global__NOP__Ship_OnInit_1;
+"@0":
+void CApp::Unknown();
+
+".554889e54156534889fb":
+redirect funcMode void* Button::constructorAbiCopy()->{Button::constructor};
+".554889e54156534889fb":
+redirect sigMode void* Button::constructorAbiCopy()->{".!55"};
+".554889e54156534889fb":
+redirect relMode void* Button::constructorAbiCopy()->{0xdb};
+
+declare void Foo::OnLoop_cust(Foo *this);
+declare virtual void Foo::OnExit_cust(Foo *this);
+
+"!c70424(????????)":
+vtable VTable_Foo;
+void Foo::destructor(Foo *this);		// slot 0
+noHook void Foo::DO_NOT_HOOK(Foo *this);	// slot 1
+[8]:
+void Foo::OnLoop(Foo *this);			// slot 8
+override void Foo::OnLoop_cust(Foo *this);	// slot 9 now calls OnLoop_cust
+"#[12]":
+void Foo::OnSlot12(Foo *this);
+
+#if defined(STEAM_1_6_13_BUILD) || FTL_VERSION_NUM >= 10613
+"5589e583e4f0e8":
+bool AchievementTracker::OnlineAchievementsInitialized(AchievementTracker *this);
+#elifndef STEAM_1_6_13_BUILD
+#else
+#endif
+
+// Errors
+".f3c":
+void OddNibble();
+"55(8b":
+void OpenCapture();
+#define NOT_SUPPORTED

@@ -1,0 +1,14 @@
+struct Foo depends (Bar)
+{{
+	int extra;
+}};
+
+"!.554889e5(????????)":
+cleanup __amd64 void Foo::OnLoop(Foo *this, int speed);
+declare void Foo::OnLoop_cust(Foo *this);
+"!c70424(????????)":
+vtable VTable_Foo;
+[8]:
+override void Foo::OnLoop_cust(Foo *this);
+".5589e5":
+redirect funcMode void* Foo::copy()->{Foo::OnLoop};
