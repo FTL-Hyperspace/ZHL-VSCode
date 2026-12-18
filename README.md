@@ -3,6 +3,8 @@
 This extention provides langage support for the proprietary `.zhl` file format found in both [FTL: Hyperspace](https://github.com/FTL-Hyperspace/FTL-Hyperspace) and [REPENTOGON](https://github.com/TeamREPENTOGON/REPENTOGON).
 Both projects derived their own version of the ZHL library, originally by _kilburn, for different purposes, and therefore have a slightly different syntax. The plugin automatically detects and supports either.
 
+## Features
+
 - **Highlighting** of signatures, declarations, `struct Foo {{ auto foo; }}` blocks with embedded C++ and preprocessor conditions, in the colors of the C++ grammar
 - **Diagnostics** for mistakes libzhlgen would reject or silently get wrong
 - **Hover documentation** for every signature symbol, keyword, calling convention and directive
@@ -10,7 +12,6 @@ Both projects derived their own version of the ZHL library, originally by _kilbu
 - **Completion** of keywords, types, `Class::` members, redirect targets, registers and macros
 - **Outline** with structs, vtables and their slots, functions and variables
 - **Snippets** and a file icon
-
 
 ## Diagnostics
 
@@ -42,6 +43,13 @@ Go to Definition (F12, Cmd/Ctrl+Click) searches in this order:
 | `->{` | ZHL functions (matched & declared) as redirect targets |
 | `int a<`, `Vector f<` | registers of the platform |
 | `#`, `#ifdef`, `#if` | directives, `defined` and macros |
+
+## Examples
+### FTL: Hyperspace
+<img width="411.5" height="302.5" alt="Bildschirmfoto 2026-12-18 um 08 51 34" src="https://github.com/user-attachments/assets/c8634af6-6e46-48c3-ac33-11500194cb38" />
+
+### REPENTOGON
+<img width="444.5" height="329.5" alt="Bildschirmfoto 2026-12-18 um 08 49 22" src="https://github.com/user-attachments/assets/68be41fa-3372-4c4e-9592-1d74f91b4443" />
 
 ## Colors
 
