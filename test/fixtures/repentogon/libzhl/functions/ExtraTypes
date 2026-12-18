@@ -1,0 +1,7 @@
+TypeInfo uint64_t {
+    Synonym unsigned long long;
+};
+
+TypeInfo lua_State {
+    Size 4;
+};

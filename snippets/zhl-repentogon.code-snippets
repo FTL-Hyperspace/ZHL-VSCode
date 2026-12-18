@@ -1,0 +1,57 @@
+{
+  "Signature and function": {
+    "prefix": "sig",
+    "body": ["\"${1:558bec}\":", "__thiscall ${2:void} ${3:Class}::${4:Method}($5);$0"],
+    "description": "Signature followed by a function"
+  },
+  "Signature and reference": {
+    "prefix": "ref",
+    "body": ["\"${1:a1}(????????)$2\":", "reference ${3:Type}* ${4:g_Name};$0"],
+    "description": "Signature with a 4 byte capture followed by a global variable"
+  },
+  "struct": {
+    "prefix": "struct",
+    "body": ["struct ${1:Name} depends ($2) {", "\t$0", "} : ${3:0x4};"],
+    "description": "Struct with dependencies and size"
+  },
+  "field": {
+    "prefix": "field",
+    "body": ["${1:int} ${2:_name} : ${3:0x0};$0"],
+    "description": "Field at an offset"
+  },
+  "__vtable": {
+    "prefix": "vtable",
+    "body": ["__vtable {", "\t\"${1:558bec}\":", "\t${2:void} ${3:Method}($4);", "};$0"],
+    "description": "Virtual functions in slot order"
+  },
+  "override": {
+    "prefix": "override",
+    "body": ["override", "\"${1:558bec}\":", "${2:void} ${3:Method}($4);$0"],
+    "description": "Replace a function of the parent vtable"
+  },
+  "pure": {
+    "prefix": "pure",
+    "body": ["pure ${1:void} ${2:Method}($3);$0"],
+    "description": "Pure virtual function"
+  },
+  "asm": {
+    "prefix": "asm",
+    "body": ["asm ${1:Name} \"${2:558bec}\";$0"],
+    "description": "Named address for ASMPatcher"
+  },
+  "external": {
+    "prefix": "external",
+    "body": ["external(${1:dll}, ${2:export}) ${3:int} ${4:Ns}::${5:Name}($6);$0"],
+    "description": "Function exported by a DLL"
+  },
+  "TypeInfo": {
+    "prefix": "typeinfo",
+    "body": ["TypeInfo ${1:Name} {", "\tSize ${2:4};", "};$0"],
+    "description": "Size, alignment or synonym of a type"
+  },
+  "typedef": {
+    "prefix": "typedef",
+    "body": ["typedef ${1:std::vector<int>} ${2:vector_int};$0"],
+    "description": "Type alias"
+  }
+}

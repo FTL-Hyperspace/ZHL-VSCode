@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- REPENTOGON Support: Adds a new dialect of ZHL from a relative project, checked against REPENTOGON 17c8f6a
+
 ## 1.0.0
 
-Release will full support for at commit 8d58fed224c8ab9dfa7fcb2bfc92c745dd5c112a
+Release will full FTL: Hyperspace ZHL support, checked against 8d58fed

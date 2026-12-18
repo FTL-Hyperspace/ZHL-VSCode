@@ -1,0 +1,681 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "ZHL (REPENTOGON)",
+  "scopeName": "source.zhl.repentogon",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#cpp-inline"
+    },
+    {
+      "include": "#cpp-block"
+    },
+    {
+      "include": "#cpp-block-end"
+    },
+    {
+      "include": "#directive"
+    },
+    {
+      "include": "#declaration"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.zhl",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.begin.zhl"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.end.zhl"
+            }
+          }
+        },
+        {
+          "name": "comment.line.double-slash.zhl",
+          "begin": "//",
+          "end": "$",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.comment.zhl"
+            }
+          }
+        }
+      ]
+    },
+    "cpp-inline": {
+      "match": "(\\{\\{)(.*?)(\\}\\})\\s*(;)?",
+      "captures": {
+        "1": {
+          "name": "punctuation.section.block.begin.zhl"
+        },
+        "2": {
+          "name": "meta.embedded.block.cpp",
+          "patterns": [
+            {
+              "include": "source.cpp"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.section.block.end.zhl"
+        },
+        "4": {
+          "name": "punctuation.terminator.statement.zhl"
+        }
+      }
+    },
+    "cpp-block": {
+      "comment": "'while' ends the block at the }} line even if the C++ grammar left a rule open",
+      "begin": "\\{\\{",
+      "while": "^(?!\\s*\\}\\})",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.zhl"
+        }
+      },
+      "contentName": "meta.embedded.block.cpp",
+      "patterns": [
+        {
+          "include": "source.cpp"
+        }
+      ]
+    },
+    "cpp-block-end": {
+      "match": "^\\s*(\\}\\})\\s*(;)?",
+      "captures": {
+        "1": {
+          "name": "punctuation.section.block.end.zhl"
+        },
+        "2": {
+          "name": "punctuation.terminator.statement.zhl"
+        }
+      }
+    },
+    "directive": {
+      "comment": "libzhlgen has no preprocessor, only inside {{ }}",
+      "match": "^\\s*(#\\s*\\w*)",
+      "captures": {
+        "1": {
+          "name": "invalid.illegal.directive.zhl"
+        }
+      }
+    },
+    "declaration": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#signature"
+        },
+        {
+          "include": "#struct-header"
+        },
+        {
+          "include": "#typeinfo"
+        },
+        {
+          "include": "#typedef"
+        },
+        {
+          "include": "#asm"
+        },
+        {
+          "include": "#external"
+        },
+        {
+          "include": "#struct-size"
+        },
+        {
+          "include": "#field"
+        },
+        {
+          "include": "#offset"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#function-pointer"
+        },
+        {
+          "include": "#operator-name"
+        },
+        {
+          "include": "#function-name"
+        },
+        {
+          "include": "#parameters"
+        },
+        {
+          "include": "#variable-name"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "signature": {
+      "name": "meta.signature.zhl",
+      "begin": "(\")(\\.)?",
+      "end": "(\")\\s*(:)?|$",
+      "beginCaptures": {
+        "1": {
+          "name": "string.quoted.double.signature.zhl punctuation.definition.string.begin.zhl"
+        },
+        "2": {
+          "name": "string.quoted.double.signature.zhl constant.other.placeholder.chain.zhl"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "string.quoted.double.signature.zhl punctuation.definition.string.end.zhl"
+        },
+        "2": {
+          "name": "punctuation.separator.signature.zhl"
+        }
+      },
+      "contentName": "string.quoted.double.signature.zhl",
+      "patterns": [
+        {
+          "name": "constant.other.placeholder.capture.begin.zhl",
+          "match": "\\("
+        },
+        {
+          "name": "constant.other.placeholder.capture.end.zhl",
+          "match": "\\)"
+        },
+        {
+          "name": "string.quoted.double.hex.zhl",
+          "match": "[0-9a-fA-F]{2}"
+        },
+        {
+          "name": "constant.character.escape.wildcard.zhl",
+          "match": "[0-9a-fA-F?]{2}"
+        },
+        {
+          "name": "invalid.illegal.odd-nibble.zhl",
+          "match": "[0-9a-fA-F?]"
+        },
+        {
+          "name": "invalid.illegal.character.zhl",
+          "match": "[^\"]"
+        }
+      ]
+    },
+    "struct-header": {
+      "name": "meta.struct.zhl",
+      "begin": "\\b(struct|class)\\s+([A-Za-z_]\\w*)",
+      "end": "(?=\\{)|(;)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.struct.zhl"
+        },
+        "2": {
+          "name": "entity.name.type.struct.zhl"
+        }
+      },
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.terminator.statement.zhl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\b(depends)\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.modifier.depends.zhl"
+            },
+            "2": {
+              "name": "punctuation.section.parens.begin.zhl"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parens.end.zhl"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "name": "punctuation.separator.comma.zhl",
+              "match": ","
+            },
+            {
+              "name": "entity.name.type.zhl",
+              "match": "[A-Za-z_]\\w*"
+            }
+          ]
+        },
+        {
+          "name": "storage.modifier.access.zhl",
+          "match": "\\b(?:public|private|protected)\\b"
+        },
+        {
+          "name": "punctuation.separator.inheritance.zhl",
+          "match": ":(?!:)"
+        },
+        {
+          "name": "punctuation.separator.comma.zhl",
+          "match": ","
+        },
+        {
+          "include": "#scope-chain"
+        }
+      ]
+    },
+    "struct-size": {
+      "match": "(\\})\\s*(:)\\s*(0x[0-9a-fA-F]+|\\d+)\\b",
+      "captures": {
+        "1": {
+          "name": "punctuation.section.block.end.zhl"
+        },
+        "2": {
+          "name": "punctuation.separator.size.zhl"
+        },
+        "3": {
+          "name": "constant.numeric.size.zhl"
+        }
+      }
+    },
+    "typeinfo": {
+      "match": "\\b(TypeInfo)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": {
+          "name": "storage.type.typeinfo.zhl"
+        },
+        "2": {
+          "name": "entity.name.type.zhl"
+        }
+      }
+    },
+    "typedef": {
+      "begin": "\\btypedef\\b",
+      "end": ";",
+      "beginCaptures": {
+        "0": {
+          "name": "storage.type.typedef.zhl"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.statement.zhl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "name": "entity.name.type.typedef.zhl",
+          "match": "[A-Za-z_]\\w*(?=\\s*;)"
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "asm": {
+      "match": "\\b(asm)\\s+([A-Za-z_]\\w*)",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.zhl"
+        },
+        "2": {
+          "name": "entity.name.function.asm.zhl"
+        }
+      }
+    },
+    "external": {
+      "match": "\\b(external)\\s*(\\()\\s*([A-Za-z_]\\w*)\\s*(,)\\s*([A-Za-z_]\\w*)\\s*(\\))",
+      "captures": {
+        "1": {
+          "name": "storage.modifier.zhl"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.zhl"
+        },
+        "3": {
+          "name": "entity.name.namespace.dll.zhl"
+        },
+        "4": {
+          "name": "punctuation.separator.comma.zhl"
+        },
+        "5": {
+          "name": "entity.name.function.export.zhl"
+        },
+        "6": {
+          "name": "punctuation.section.parens.end.zhl"
+        }
+      }
+    },
+    "field": {
+      "comment": "name[N] : offset",
+      "match": "([A-Za-z_]\\w*)\\s*(?:(\\[)\\s*(0x[0-9a-fA-F]+|\\d+)\\s*(\\]))?\\s*(:)(?!:)\\s*(0x[0-9a-fA-F]+|\\d+)\\b",
+      "captures": {
+        "1": {
+          "name": "variable.other.member.zhl"
+        },
+        "2": {
+          "name": "punctuation.section.brackets.zhl"
+        },
+        "3": {
+          "name": "constant.numeric.zhl"
+        },
+        "4": {
+          "name": "punctuation.section.brackets.zhl"
+        },
+        "5": {
+          "name": "punctuation.separator.offset.zhl"
+        },
+        "6": {
+          "name": "constant.numeric.offset.zhl"
+        }
+      }
+    },
+    "offset": {
+      "comment": "offset of a function pointer field",
+      "match": "(?<=\\))\\s*(:)\\s*(0x[0-9a-fA-F]+|\\d+)\\b",
+      "captures": {
+        "1": {
+          "name": "punctuation.separator.offset.zhl"
+        },
+        "2": {
+          "name": "constant.numeric.offset.zhl"
+        }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "storage.type.struct.zhl",
+          "match": "\\b(?:struct|class)\\b"
+        },
+        {
+          "name": "storage.type.typeinfo.zhl",
+          "match": "\\b(?:TypeInfo|typedef)\\b"
+        },
+        {
+          "name": "keyword.other.typeinfo.zhl",
+          "match": "\\b(?:Size|Synonym|Align)\\b"
+        },
+        {
+          "name": "storage.modifier.zhl",
+          "match": "\\b(?:reference|depends|external|asm|__vtable|skip|pure|override|cleanup|static|virtual|debug|nohook|__declspec)\\b"
+        },
+        {
+          "name": "storage.modifier.calling-convention.zhl",
+          "match": "\\b(?:__thiscall|__cdecl|__stdcall|__fastcall|__x86_64|__x86_64_output)\\b"
+        },
+        {
+          "name": "storage.modifier.access.zhl",
+          "match": "\\b(?:public|private|protected)\\b"
+        },
+        {
+          "name": "storage.modifier.zhl",
+          "match": "\\b(?:const|unsigned|signed)\\b"
+        }
+      ]
+    },
+    "function-pointer": {
+      "comment": "Type (__cdecl *name)(args) or Type (Class::*name)(args)",
+      "match": "(\\()\\s*(?:(__thiscall|__cdecl|__stdcall|__fastcall|__x86_64|__x86_64_output)\\s*)?((?:[A-Za-z_]\\w*\\s*::\\s*)*)(\\*+)\\s*([A-Za-z_]\\w*)\\s*(\\))",
+      "captures": {
+        "1": {
+          "name": "punctuation.section.parens.begin.zhl"
+        },
+        "2": {
+          "name": "storage.modifier.calling-convention.zhl"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#scope-chain"
+            }
+          ]
+        },
+        "4": {
+          "name": "storage.modifier.pointer.zhl"
+        },
+        "5": {
+          "name": "variable.other.member.zhl"
+        },
+        "6": {
+          "name": "punctuation.section.parens.end.zhl"
+        }
+      }
+    },
+    "operator-name": {
+      "match": "((?:[A-Za-z_]\\w*\\s*::\\s*)*)(operator\\s*(?:[-+*/]=?|==?))\\s*(?=\\()",
+      "captures": {
+        "1": {
+          "patterns": [
+            {
+              "include": "#scope-chain"
+            }
+          ]
+        },
+        "2": {
+          "name": "entity.name.function.operator.zhl"
+        }
+      }
+    },
+    "function-name": {
+      "match": "((?:[A-Za-z_]\\w*\\s*::\\s*)*)(?!(?:void|bool|char|short|int|long|float|double|unsigned|signed|const)\\b)([A-Za-z_]\\w*)\\s*(?=\\()(?!\\(\\s*(?:(?:__thiscall|__cdecl|__stdcall|__fastcall|__x86_64|__x86_64_output)\\s*)?(?:[A-Za-z_]\\w*\\s*::\\s*)*\\*)",
+      "captures": {
+        "1": {
+          "patterns": [
+            {
+              "include": "#scope-chain"
+            }
+          ]
+        },
+        "2": {
+          "name": "entity.name.function.zhl"
+        }
+      }
+    },
+    "parameters": {
+      "name": "meta.parameters.zhl",
+      "begin": "\\(",
+      "end": "\\)",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.parameters.begin.zhl"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.parameters.end.zhl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#register"
+        },
+        {
+          "comment": "parameter name: identifier after a type, before , ) [ or a register",
+          "match": "(?<=[\\w>]\\s|[*&])\\s*(?!(?:void|bool|char|short|int|long|float|double|unsigned|signed|const)\\b)([A-Za-z_]\\w*)(?=\\s*(?:<\\w+>\\s*)?(?:[,)]|\\[))",
+          "captures": {
+            "1": {
+              "patterns": [
+                {
+                  "name": "variable.language.this.zhl",
+                  "match": "\\bthis\\b"
+                },
+                {
+                  "name": "variable.parameter.zhl",
+                  "match": ".+"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "include": "#types"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "register": {
+      "match": "(<)\\s*(eax|ebx|ecx|edx|esi|edi|esp|ebp|xmm0|xmm1|xmm2|xmm3|xmm4|xmm5|xmm6|xmm7)\\s*(>)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.register.begin.zhl"
+        },
+        "2": {
+          "name": "variable.language.register.zhl"
+        },
+        "3": {
+          "name": "punctuation.definition.register.end.zhl"
+        }
+      }
+    },
+    "variable-name": {
+      "match": "(?!(?:void|bool|char|short|int|long|float|double|unsigned|signed|const)\\b)([A-Za-z_]\\w*)\\s*(?=;)",
+      "captures": {
+        "1": {
+          "name": "variable.other.zhl"
+        }
+      }
+    },
+    "scope-chain": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.scope-resolution.zhl",
+          "match": "::"
+        },
+        {
+          "name": "punctuation.section.angle-brackets.zhl",
+          "match": "[<>]"
+        },
+        {
+          "name": "punctuation.separator.comma.zhl",
+          "match": ","
+        },
+        {
+          "include": "#types"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.built-in.primitive.zhl",
+          "match": "\\b(?:void|bool|char|wchar_t|short|int|long|float|double|auto|size_t|ssize_t|uintptr_t|intptr_t|int8_t|int16_t|int32_t|int64_t|uint8_t|uint16_t|uint32_t|uint64_t)\\b"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "match": "([A-Za-z_]\\w*)\\s*(::)",
+          "captures": {
+            "1": {
+              "name": "entity.name.scope-resolution.zhl"
+            },
+            "2": {
+              "name": "punctuation.separator.scope-resolution.zhl"
+            }
+          }
+        },
+        {
+          "name": "entity.name.type.zhl",
+          "match": "[A-Za-z_]\\w*"
+        },
+        {
+          "name": "punctuation.section.angle-brackets.zhl",
+          "match": "[<>]"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.zhl",
+          "match": "-?\\b0[xX][0-9a-fA-F]+\\b"
+        },
+        {
+          "name": "constant.numeric.decimal.zhl",
+          "match": "-?\\b\\d+(?:\\.\\d+)?f?\\b"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.block.begin.zhl",
+          "match": "\\{"
+        },
+        {
+          "name": "punctuation.section.block.end.zhl",
+          "match": "\\}"
+        },
+        {
+          "name": "punctuation.terminator.statement.zhl",
+          "match": ";"
+        },
+        {
+          "name": "punctuation.separator.comma.zhl",
+          "match": ","
+        },
+        {
+          "name": "storage.modifier.pointer.zhl",
+          "match": "\\*"
+        },
+        {
+          "name": "storage.modifier.reference.zhl",
+          "match": "&"
+        },
+        {
+          "name": "keyword.operator.assignment.zhl",
+          "match": "="
+        },
+        {
+          "name": "punctuation.section.brackets.zhl",
+          "match": "[\\[\\]]"
+        },
+        {
+          "name": "punctuation.separator.scope-resolution.zhl",
+          "match": "::"
+        }
+      ]
+    }
+  }
+}

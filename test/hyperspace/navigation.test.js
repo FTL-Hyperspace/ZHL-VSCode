@@ -2,10 +2,10 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const { docAt, topicAt } = require('../src/docs');
-const { resolveDefinition, wordAt, zhlContext } = require('../src/resolve');
+const { docAt, topicAt } = require('../../src/hyperspace/docs');
+const { resolveDefinition, wordAt, zhlContext } = require('../../src/hyperspace/resolve');
 
-const repo = path.join(__dirname, 'fixtures', 'repo');
+const repo = path.join(__dirname, '..', 'fixtures', 'hyperspace');
 const version = path.join(repo, 'libzhlgen', 'test', 'functions', 'ELF_amd64', '1.6.13');
 const foo = path.join(version, 'Foo.zhl');
 const rel = f => path.relative(repo, f);
@@ -40,7 +40,7 @@ test('hover documentation from Global.zhl', () =>
     funcMode: 'funcMode:', sigMode: 'sigMode:', relMode: 'relMode:', '#if': 'preprocessor code', defined: 'Conditions follow',
     callconv: 'tweaked to pass',
   };
-  const { TOPICS, find, paragraphs } = require('../src/docs');
+  const { TOPICS, find, paragraphs } = require('../../src/hyperspace/docs');
   const paras = paragraphs(path.join(version, 'Global.zhl'));
   for (const [topic, text] of Object.entries(cases))
   {

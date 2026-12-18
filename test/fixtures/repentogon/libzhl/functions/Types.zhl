@@ -1,0 +1,18 @@
+struct Vector {
+    float x : 0x0;
+    float y : 0x4;
+} : 0x8;
+
+struct BitSet128 {
+    uint64_t l : 0x0;
+    uint64_t h : 0x8;
+} : 0x10;
+
+"a3(????????)75":
+reference unsigned int g_WindowSizeX;
+
+asm DisableExitPrompt "8d45??c745";
+
+external(lua51, lua_gettop) int lua::gettop(lua_State* L);
+
+typedef std::vector<int> vector_int;

@@ -1,8 +1,10 @@
 'use strict';
-// Hover: built-in summary plus the matching paragraph of the doc block from Global.zhl.
+// Hover: built-in summary plus the matching FTL: Hyperspace documentation block from Global.zhl.
 
 const fs = require('fs');
 const path = require('path');
+const { cached } = require('../cache');
+const { wordUnder } = require('../text');
 const { zhlContext } = require('./resolve');
 const S = require('./syntax');
 
@@ -42,8 +44,6 @@ const TOPICS = {
 const KEYWORDS = new Set([...S.ZHL_KEYWORDS, ...S.REDIRECT_MODES, 'depends']);
 const CALLCONV = new Set(S.CALLING_CONVENTIONS);
 
-const cache = new Map();
-
 function globalZhl(zhlFile)
 {
   const ctx = zhlContext(zhlFile);
@@ -70,20 +70,10 @@ function globalZhl(zhlFile)
 }
 
 // Paragraphs of the first /* */ block
-function paragraphs(file)
+const paragraphs = file => cached(file, parseParagraphs) || [];
+
+function parseParagraphs(text)
 {
-  let st;
-  try
-  {
-    st = fs.statSync(file);
-  }
-  catch
-  {
-    return [];
-  }
-  const c = cache.get(file);
-  if (c && c.mtimeMs === st.mtimeMs) return c.paras;
-  const text = fs.readFileSync(file, 'utf8');
   const a = text.indexOf('/*'), b = text.indexOf('*/', a + 2);
   const paras = [];
   if (a >= 0 && b > a)
@@ -106,9 +96,7 @@ function paragraphs(file)
       }
     }
   }
-  const out = paras.filter(p => p.comment.length);
-  cache.set(file, { mtimeMs: st.mtimeMs, paras: out });
-  return out;
+  return paras.filter(p => p.comment.length);
 }
 
 function find(paras, topic)
@@ -149,19 +137,12 @@ function topicAt(line, character)
   if (slot && character < slot[0].length) return { topic: '[N]', start: 0, end: slot[0].length };
   const dir = /^\s*#\s*(?:if|ifdef|ifndef|elif|elifdef|elifndef|else|endif)\b/.exec(line);
   if (dir && character <= dir[0].length) return { topic: '#if', start: line.indexOf('#'), end: dir[0].length };
-  const re = /[A-Za-z_]\w*/g;
-  let m;
-  while ((m = re.exec(line)))
-  {
-    if (character < m.index || character > m.index + m[0].length) continue;
-    const before = line.slice(0, m.index);
-    if ((before.match(/"/g) || []).length % 2 === 1 || before.includes('//')) return null;
-    const t = { start: m.index, end: m.index + m[0].length };
-    if (KEYWORDS.has(m[0])) return { topic: m[0], ...t };
-    if (CALLCONV.has(m[0])) return { topic: 'callconv', ...t };
-    if (m[0] === 'defined' && dir) return { topic: 'defined', ...t };
-    return null;
-  }
+  const w = wordUnder(line, character);
+  if (!w) return null;
+  const t = { start: w.start, end: w.end };
+  if (KEYWORDS.has(w.text)) return { topic: w.text, ...t };
+  if (CALLCONV.has(w.text)) return { topic: 'callconv', ...t };
+  if (w.text === 'defined' && dir) return { topic: 'defined', ...t };
   return null;
 }
 

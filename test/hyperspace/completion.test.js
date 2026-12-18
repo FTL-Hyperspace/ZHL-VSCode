@@ -2,9 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
-const { complete, headerIndex } = require('../src/completion');
+const { complete, headerIndex } = require('../../src/hyperspace/completion');
 
-const foo = path.join(__dirname, 'fixtures', 'repo', 'libzhlgen', 'test', 'functions', 'ELF_amd64', '1.6.13', 'Other.zhl');
+const foo = path.join(__dirname, '..', 'fixtures', 'hyperspace', 'libzhlgen', 'test', 'functions', 'ELF_amd64', '1.6.13', 'Other.zhl');
 const at = (line, file = foo) => complete(file, `// x\n${line}`, 1, line.length);
 const labels = (line, file) => at(line, file).map(i => i.label);
 

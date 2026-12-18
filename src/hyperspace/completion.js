@@ -1,7 +1,7 @@
 'use strict';
-// Completion from headers and zhl files of the current version
+// Completion from headers and FTL: Hyperspace zhl files of the current version
 
-const fs = require('fs');
+const { cached } = require('../cache');
 const S = require('./syntax');
 const { TOPICS } = require('./docs');
 const { zhlContext, searchFiles } = require('./resolve');
@@ -15,25 +15,6 @@ const NOT_MEMBER = new Set(['LIBZHL_API', 'LIBZHL_DECLARED', 'virtual', 'static'
 const NOT_TYPE = new Set([...S.ZHL_KEYWORDS, ...S.CPP_MODIFIERS, ...S.CALLING_CONVENTIONS, ...S.REDIRECT_MODES, 'struct', 'union']);
 
 const summary = topic => (TOPICS[topic] ? TOPICS[topic][0] : '');
-
-const cache = new Map();
-function cached(file, build)
-{
-  let st;
-  try
-  {
-    st = fs.statSync(file);
-  }
-  catch
-  {
-    return null;
-  }
-  const c = cache.get(file);
-  if (c && c.mtimeMs === st.mtimeMs && c.build === build) return c.value;
-  const value = build(fs.readFileSync(file, 'utf8'));
-  cache.set(file, { mtimeMs: st.mtimeMs, build, value });
-  return value;
-}
 
 // Struct name -> members, from a C++ header
 function headerIndex(text)
@@ -93,7 +74,7 @@ function headerIndex(text)
   return structs;
 }
 
-// Functions, structs and #if macros of a .zhl file
+// Functions, structs and #if macros of a zhl file
 function zhlIndex(text)
 {
   const out = { functions: [], structs: [], macros: [] };

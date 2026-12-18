@@ -3,6 +3,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { cached } = require('../cache');
+const { wordUnder } = require('../text');
 const S = require('./syntax');
 
 const HEADER_BY_PLATFORM = {
@@ -16,24 +18,8 @@ const NOT_NAVIGABLE = new Set([...S.ZHL_KEYWORDS, ...S.CPP_MODIFIERS, ...S.REDIR
 
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const cache = new Map();
-function readLines(file)
-{
-  let st;
-  try
-  {
-    st = fs.statSync(file);
-  }
-  catch
-  {
-    return null;
-  }
-  const c = cache.get(file);
-  if (c && c.mtimeMs === st.mtimeMs) return c.lines;
-  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
-  cache.set(file, { mtimeMs: st.mtimeMs, lines });
-  return lines;
-}
+const splitLines = text => text.split(/\r?\n/);
+const readLines = file => cached(file, splitLines);
 
 // <root>/libzhlgen/test/functions/<platform>/<version>/File.zhl
 function zhlContext(file)
@@ -86,25 +72,17 @@ function wordAt(line, character)
 {
   const sig = /^\s*"[^"]*"/.exec(line);
   if (sig && character < sig[0].length) return null;
-  const re = /~?[A-Za-z_]\w*/g;
-  let m;
-  while ((m = re.exec(line)))
-  {
-    const start = m.index, end = m.index + m[0].length;
-    if (character < start || character > end) continue;
-    const before = line.slice(0, start);
-    if ((before.match(/"/g) || []).length % 2 === 1 || before.includes('//')) return null;
-    if (/^\s*#/.test(line)) return null;
-    const q = /(?:([A-Za-z_]\w*)(?:<[^()]*?>)?)\s*::\s*$/.exec(before);
-    const qualifier = q ? q[1] : null;
-    const name = m[0].replace(/^~/, '');
-    if (!qualifier && NOT_NAVIGABLE.has(name)) return null;
-    const after = line.slice(end);
-    const isCall = /^\s*(?:<[^()]*?>\s*)?\(/.test(after);
-    const isParam = !qualifier && /^\s*(?:<\w+>\s*)?[,)=[]/.test(after) && /\([^)]*$/.test(before) && !/\bdepends\s*\([^)]*$/.test(before) && /[\w>*&]\s*$/.test(before);
-    return { name, qualifier, start, end, isCall, isParam };
-  }
-  return null;
+  const w = wordUnder(line, character, /~?[A-Za-z_]\w*/);
+  if (!w || /^\s*#/.test(line)) return null;
+  const { start, end, before } = w;
+  const q = /(?:([A-Za-z_]\w*)(?:<[^()]*?>)?)\s*::\s*$/.exec(before);
+  const qualifier = q ? q[1] : null;
+  const name = w.text.replace(/^~/, '');
+  if (!qualifier && NOT_NAVIGABLE.has(name)) return null;
+  const after = line.slice(end);
+  const isCall = /^\s*(?:<[^()]*?>\s*)?\(/.test(after);
+  const isParam = !qualifier && /^\s*(?:<\w+>\s*)?[,)=[]/.test(after) && /\([^)]*$/.test(before) && !/\bdepends\s*\([^)]*$/.test(before) && /[\w>*&]\s*$/.test(before);
+  return { name, qualifier, start, end, isCall, isParam };
 }
 
 function findInFiles(files, test)

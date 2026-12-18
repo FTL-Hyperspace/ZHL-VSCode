@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { tokenize } = require('./tokenize');
+const { tokenize } = require('../tokenize');
 
 // scopes of the n-th token with this text on the line
 async function scopes(source, line, text, n = 0)

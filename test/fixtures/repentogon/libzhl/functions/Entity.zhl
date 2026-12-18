@@ -1,0 +1,23 @@
+"558bec83e4f8":
+__thiscall void Entity::Remove();
+
+"558becff05":
+static cleanup bool Entity::ForceCollide(Entity* a<ecx>, Entity* b<edx>, bool low);
+
+struct Entity depends (Vector) {
+    {{
+    inline Entity* GetParent() { return this->_parent; }
+    }}
+    __vtable {
+        "558bec568bf1":
+        void Free(unsigned int flags);
+
+        skip;
+
+        "558bec83ec30":
+        void Update();
+    };
+
+    Vector _position : 0x294;
+    Entity* _parent : 0x3bc;
+} : 0x410;

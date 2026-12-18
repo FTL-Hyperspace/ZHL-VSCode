@@ -1,5 +1,5 @@
 'use strict';
-// Checks a signature the way the native sigscanner reads it
+// Checks a signature the way the native FTL: Hyperspace sigscanner reads it
 
 const MODIFIERS = '.!~^*>';
 const isNibble = c => /[0-9a-fA-F?]/.test(c);

@@ -1,0 +1,54 @@
+// Opens as ZHL (REPENTOGON) because of the libzhl/functions folder.
+
+"558bec83e4f8":
+__thiscall void Example::Remove();
+
+"558becff05":
+static cleanup bool Example::Collide(Example* a<ecx>, Example* b<edx>, bool low);
+
+"a3(????????)75":
+reference unsigned int g_WindowSizeX;
+
+asm ExamplePatch "8d45??c745";
+
+external(lua51, lua_gettop) int lua::gettop(lua_State* L);
+
+typedef std::vector<int> vector_int;
+
+TypeInfo lua_State {
+    Size 4;
+};
+
+struct Point {
+    float x : 0x0;
+    float y : 0x4;
+} : 0x8;
+
+struct Example depends (Point) {
+    {{
+    inline Point GetPosition() { return this->_position; }
+    }}
+    __vtable {
+        "558bec568bf1":
+        void Free(unsigned int flags);
+
+        skip;
+
+        pure void Update();
+    };
+
+    Point _position : 0x4;
+    Example* _parent : 0xc;
+} : 0x10;
+
+struct Child : public Example {
+    __vtable {
+        override
+        "558bec6aff68":
+        void Update();
+    };
+} : 0x10;
+
+// Errors
+"558bec5":
+void Broken(int a<ecx>, int b<ecx>);

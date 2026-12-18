@@ -1,9 +1,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { diagnose } = require('../src/diagnostics');
-const { checkSignature } = require('../src/signature');
-const ppexpr = require('../src/ppexpr');
+const { diagnose } = require('../../src/hyperspace/diagnostics');
+const { checkSignature } = require('../../src/hyperspace/signature');
+const ppexpr = require('../../src/hyperspace/ppexpr');
 
 const messages = text => diagnose(text).map(d => `${d.range.start.line}:${d.range.start.character} ${d.message}`);
 

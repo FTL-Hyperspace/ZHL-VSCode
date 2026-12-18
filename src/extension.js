@@ -1,13 +1,22 @@
 'use strict';
 const path = require('path');
 const vscode = require('vscode');
-const { resolveDefinition } = require('./resolve');
-const { docAt } = require('./docs');
-const { diagnose } = require('./diagnostics');
-const { symbols } = require('./symbols');
-const { complete } = require('./completion');
+const { resolveDefinition } = require('./hyperspace/resolve');
+const { docAt } = require('./hyperspace/docs');
+const { diagnose } = require('./hyperspace/diagnostics');
+const { symbols } = require('./hyperspace/symbols');
+const { complete } = require('./hyperspace/completion');
+const rgon = {
+  resolve: require('./repentogon/resolve').resolve,
+  docAt: require('./repentogon/docs').docAt,
+  diagnose: require('./repentogon/diagnostics').diagnose,
+  symbols: require('./repentogon/symbols').symbols,
+  complete: require('./repentogon/completion').complete,
+};
 
-const SELECTOR = { language: 'zhl' };
+const LANGUAGES = ['zhl', 'zhl-repentogon'];
+const SELECTOR = LANGUAGES.map(language => ({ language }));
+const isRepentogon = document => document.languageId === 'zhl-repentogon';
 const TYPE_KINDS = new Set([vscode.SymbolKind.Class, vscode.SymbolKind.Struct, vscode.SymbolKind.Enum, vscode.SymbolKind.Interface]);
 const SYMBOL_KINDS = {
   struct: vscode.SymbolKind.Struct,
@@ -15,6 +24,9 @@ const SYMBOL_KINDS = {
   method: vscode.SymbolKind.Method,
   function: vscode.SymbolKind.Function,
   variable: vscode.SymbolKind.Variable,
+  field: vscode.SymbolKind.Field,
+  type: vscode.SymbolKind.TypeParameter,
+  constant: vscode.SymbolKind.Constant,
 };
 
 const COMPLETION_KINDS = {
@@ -51,7 +63,7 @@ async function workspaceSymbol(word)
 const definitionProvider = {
   async provideDefinition(document, position)
   {
-    const { word, location } = resolveDefinition(document.uri.fsPath, document.lineAt(position.line).text, position.character, position.line);
+    const { word, location } = isRepentogon(document) ? rgon.resolve(document.uri.fsPath, document.getText(), position.line, position.character) : resolveDefinition(document.uri.fsPath, document.lineAt(position.line).text, position.character, position.line);
     if (!word || word.isParam) return null;
     if (!location) return workspaceSymbol(word);
     const target = new vscode.Range(location.line, location.character, location.line, location.character + word.name.length);
@@ -67,6 +79,18 @@ const definitionProvider = {
 const hoverProvider = {
   provideHover(document, position)
   {
+    if (isRepentogon(document))
+    {
+      const d = rgon.docAt(document.uri.fsPath, document.getText(), position.line, position.character);
+      if (!d) return null;
+      const md = new vscode.MarkdownString(d.summary);
+      if (d.code)
+      {
+        md.appendCodeblock(d.code, 'zhl-repentogon');
+        md.appendMarkdown(`*${d.where}*`);
+      }
+      return new vscode.Hover(md, new vscode.Range(position.line, d.start, position.line, d.end));
+    }
     const doc = docAt(document.uri.fsPath, document.lineAt(position.line).text, position.character);
     if (!doc) return null;
     const md = new vscode.MarkdownString(doc.summary);
@@ -90,14 +114,15 @@ const symbolProvider = {
       sym.children = s.children.map(convert);
       return sym;
     };
-    return symbols(document.getText()).map(convert);
+    return (isRepentogon(document) ? rgon.symbols(document.uri.fsPath, document.getText()) : symbols(document.getText())).map(convert);
   },
 };
 
 const completionProvider = {
   provideCompletionItems(document, position)
   {
-    return complete(document.uri.fsPath, document.getText(), position.line, position.character).map(i =>
+    const items = isRepentogon(document) ? rgon.complete(document.uri.fsPath, document.getText(), position.line, position.character) : complete(document.uri.fsPath, document.getText(), position.line, position.character);
+    return items.map(i =>
     {
       const item = new vscode.CompletionItem(i.label, COMPLETION_KINDS[i.kind]);
       item.detail = i.detail;
@@ -115,9 +140,10 @@ function activate(context)
 
   const update = document =>
   {
-    if (document.languageId !== 'zhl') return;
+    if (!LANGUAGES.includes(document.languageId)) return;
     if (!enabled()) return collection.delete(document.uri);
-    collection.set(document.uri, diagnose(document.getText()).map(d =>
+    const found = isRepentogon(document) ? rgon.diagnose(document.uri.fsPath, document.getText()) : diagnose(document.getText());
+    collection.set(document.uri, found.map(d =>
     {
       const diag = new vscode.Diagnostic(range(d.range), d.message, d.severity === 'warning' ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Error);
       diag.source = 'zhl';
@@ -137,6 +163,10 @@ function activate(context)
   subscriptions.push(vscode.languages.registerDocumentSymbolProvider(SELECTOR, symbolProvider));
   subscriptions.push(vscode.languages.registerCompletionItemProvider(SELECTOR, completionProvider, ':', '<', '#', '{', '('));
   subscriptions.push(vscode.workspace.onDidOpenTextDocument(update));
+  subscriptions.push(vscode.workspace.onDidSaveTextDocument(saved =>
+  {
+    if (isRepentogon(saved)) vscode.workspace.textDocuments.filter(d => d !== saved && isRepentogon(d)).forEach(schedule);
+  }));
   subscriptions.push(vscode.workspace.onDidChangeTextDocument(e => schedule(e.document)));
   subscriptions.push(vscode.workspace.onDidCloseTextDocument(d => collection.delete(d.uri)));
   subscriptions.push(vscode.workspace.onDidChangeConfiguration(e =>

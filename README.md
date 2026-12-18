@@ -1,8 +1,9 @@
 # ZHL for Visual Studio Code
 
-Language support for the proprietary `.zhl` files found in the [FTL: Hyperspace](https://github.com/FTL-Hyperspace/FTL-Hyperspace) source code.
+This extention provides langage support for the proprietary `.zhl` file format found in both [FTL: Hyperspace](https://github.com/FTL-Hyperspace/FTL-Hyperspace) and [REPENTOGON](https://github.com/TeamREPENTOGON/REPENTOGON).
+Both projects derived their own version of the ZHL library, originally by _kilburn, for different purposes, and therefore have a slightly different syntax. The plugin automatically detects and supports either.
 
-- **Highlighting** of signatures, declarations, `struct … {{ … }}` blocks with embedded C++ and preprocessor conditions, in the colors of the C++ grammar
+- **Highlighting** of signatures, declarations, `struct Foo {{ auto foo; }}` blocks with embedded C++ and preprocessor conditions, in the colors of the C++ grammar
 - **Diagnostics** for mistakes libzhlgen would reject or silently get wrong
 - **Hover documentation** for every signature symbol, keyword, calling convention and directive
 - **Go to Definition** into the generated headers, `FTLGameStripped.h` and other `.zhl` files

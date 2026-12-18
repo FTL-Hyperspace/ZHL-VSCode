@@ -1,5 +1,5 @@
 'use strict';
-// Word lists for the zhl syntax
+// Word lists for the FTL: Hyperspace zhl syntax
 
 const ZHL_KEYWORDS = ['declare', 'override', 'noHook', 'redirect', 'reference', 'instruction', 'offsetVariable', 'vtable', 'noop', 'cleanup'];
 const CPP_MODIFIERS = ['virtual', 'static', 'const', 'unsigned', 'signed', 'volatile'];

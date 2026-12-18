@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { symbols } = require('../src/symbols');
+const { symbols } = require('../../src/hyperspace/symbols');
 
 const flat = list => list.map(s => [s.name, s.kind, s.detail, flat(s.children)].filter(x => !(Array.isArray(x) && !x.length)));
 

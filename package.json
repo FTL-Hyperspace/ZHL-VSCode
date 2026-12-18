@@ -1,8 +1,8 @@
 {
   "name": "zhl",
   "displayName": "ZHL Language (FTL Hyperspace)",
-  "description": "Language support for the proprietary .zhl files found in the FTL: Hyperspace source code.",
-  "version": "1.0.0",
+  "description": "Language support for proprietary .zhl files from FTL: Hyperspace and REPENTOGON.",
+  "version": "1.1.0",
   "publisher": "FTL-Hyperspace",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -26,7 +26,9 @@
     "ftl",
     "hyperspace",
     "ftl-Hyperspace",
-    "FTL: Hyperspace"
+    "FTL: Hyperspace",
+    "repentogon",
+    "isaac"
   ],
   "icon": "icons/zhl.png",
   "main": "./src/extension.js",
@@ -35,11 +37,28 @@
       {
         "id": "zhl",
         "aliases": [
+          "ZHL (FTL Hyperspace)",
           "ZHL",
           "zhl"
         ],
         "extensions": [
           ".zhl"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/zhl-file.svg",
+          "dark": "./icons/zhl-file.svg"
+        }
+      },
+      {
+        "id": "zhl-repentogon",
+        "aliases": [
+          "ZHL (REPENTOGON)",
+          "zhl-repentogon"
+        ],
+        "filenamePatterns": [
+          "**/libzhl/functions/*.zhl",
+          "**/libzhl/functions/ExtraTypes"
         ],
         "configuration": "./language-configuration.json",
         "icon": {
@@ -56,12 +75,24 @@
         "embeddedLanguages": {
           "meta.embedded.block.cpp": "cpp"
         }
+      },
+      {
+        "language": "zhl-repentogon",
+        "scopeName": "source.zhl.repentogon",
+        "path": "./syntaxes/zhl-repentogon.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.cpp": "cpp"
+        }
       }
     ],
     "snippets": [
       {
         "language": "zhl",
         "path": "./snippets/zhl.code-snippets"
+      },
+      {
+        "language": "zhl-repentogon",
+        "path": "./snippets/zhl-repentogon.code-snippets"
       }
     ],
     "configuration": {
@@ -70,14 +101,14 @@
         "zhl.diagnostics.enable": {
           "type": "boolean",
           "default": true,
-          "description": "Report errors in signatures, preprocessor directives and redirect/vtable declarations."
+          "description": "Report errors in signatures and declarations of .zhl files."
         }
       }
     }
   },
   "scripts": {
     "build": "node scripts/build-grammar.js",
-    "test": "node scripts/build-grammar.js --check && node --test test/",
+    "test": "node scripts/build-grammar.js --check && node --test \"test/**/*.test.js\"",
     "package": "npm run build && vsce package"
   },
   "devDependencies": {

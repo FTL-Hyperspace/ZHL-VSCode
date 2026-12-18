@@ -1,20 +1,22 @@
 'use strict';
-// Writes syntaxes/zhl.tmLanguage.json from scripts/grammar.js; --check fails if it is out of date.
+// Writes the syntaxes/*.tmLanguage.json files from their scripts; --check fails if one is out of date.
 const fs = require('fs');
 const path = require('path');
 
-const out = path.join(__dirname, '..', 'syntaxes', 'zhl.tmLanguage.json');
-const json = JSON.stringify(require('./grammar'), null, 2) + '\n';
+const GRAMMARS = { 'zhl.tmLanguage.json': './grammar-hyperspace', 'zhl-repentogon.tmLanguage.json': './grammar-repentogon' };
+const check = process.argv.includes('--check');
 
-if (process.argv.includes('--check'))
+for (const [file, source] of Object.entries(GRAMMARS))
 {
-  if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== json)
+  const out = path.join(__dirname, '..', 'syntaxes', file);
+  const json = JSON.stringify(require(source), null, 2) + '\n';
+  if (!check)
   {
-    console.error('syntaxes/zhl.tmLanguage.json is out of date, run npm run build');
+    fs.writeFileSync(out, json);
+  }
+  else if (!fs.existsSync(out) || fs.readFileSync(out, 'utf8') !== json)
+  {
+    console.error(`syntaxes/${file} is out of date, run npm run build`);
     process.exit(1);
   }
-}
-else
-{
-  fs.writeFileSync(out, json);
 }

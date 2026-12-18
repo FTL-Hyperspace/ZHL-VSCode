@@ -2,7 +2,7 @@
 // Source of syntaxes/zhl.tmLanguage.json, built by scripts/build-grammar.js.
 // Scopes follow the C++ grammar so .zhl files look like C++ ones.
 
-const S = require('../src/syntax');
+const S = require('../src/hyperspace/syntax');
 const r = String.raw;
 
 const words = list => r`\b(?:` + list.join('|') + r`)\b`;

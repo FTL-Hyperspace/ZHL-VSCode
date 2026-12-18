@@ -1,0 +1,13 @@
+struct Entity_Bomb depends (BitSet128) : public Entity {
+    __vtable {
+        override
+        "558bec6aff68":
+        void Update();
+
+        "558bec51":
+        void Explode();
+    };
+
+    BitSet128 _tearFlags : 0x438;
+    float _scale : 0x434;
+} : 0x9d8;
