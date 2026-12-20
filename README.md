@@ -2,6 +2,7 @@
 
 This extention provides langage support for the proprietary `.zhl` file format found in both [FTL: Hyperspace](https://github.com/FTL-Hyperspace/FTL-Hyperspace) and [REPENTOGON](https://github.com/TeamREPENTOGON/REPENTOGON).
 Both projects derived their own version of the ZHL library, originally by _kilburn, for different purposes, and therefore have a slightly different syntax. The plugin automatically detects and supports either.
+Files in a `libzhl/functions` folder with an `ExtraTypes` file use the REPENTOGON dialect, all other `.zhl` files, the original ZHL included, use the FTL: Hyperspace one. *Change Language Mode* picks the other dialect, also for files without the `.zhl` extension.
 
 ## Features
 

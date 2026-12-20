@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const vscode = require('vscode');
 const { resolveDefinition } = require('./hyperspace/resolve');
@@ -17,6 +18,8 @@ const rgon = {
 const LANGUAGES = ['zhl', 'zhl-repentogon'];
 const SELECTOR = LANGUAGES.map(language => ({ language }));
 const isRepentogon = document => document.languageId === 'zhl-repentogon';
+// libzhl/functions without ExtraTypes: vanilla ZHL, not REPENTOGON
+const isVanilla = document => document.uri.scheme === 'file' && !fs.existsSync(path.join(path.dirname(document.uri.fsPath), 'ExtraTypes'));
 const TYPE_KINDS = new Set([vscode.SymbolKind.Class, vscode.SymbolKind.Struct, vscode.SymbolKind.Enum, vscode.SymbolKind.Interface]);
 const SYMBOL_KINDS = {
   struct: vscode.SymbolKind.Struct,
@@ -156,13 +159,26 @@ function activate(context)
     timers.set(document.uri.toString(), setTimeout(() => update(document), 250));
   };
 
+  // Once per document, so a language picked by hand stays
+  const detected = new Set();
+  const open = document =>
+  {
+    const key = document.uri.toString();
+    if (isRepentogon(document) && !detected.has(key))
+    {
+      detected.add(key);
+      if (isVanilla(document)) return vscode.languages.setTextDocumentLanguage(document, 'zhl');
+    }
+    update(document);
+  };
+
   const subscriptions = context.subscriptions;
   subscriptions.push(collection);
   subscriptions.push(vscode.languages.registerDefinitionProvider(SELECTOR, definitionProvider));
   subscriptions.push(vscode.languages.registerHoverProvider(SELECTOR, hoverProvider));
   subscriptions.push(vscode.languages.registerDocumentSymbolProvider(SELECTOR, symbolProvider));
   subscriptions.push(vscode.languages.registerCompletionItemProvider(SELECTOR, completionProvider, ':', '<', '#', '{', '('));
-  subscriptions.push(vscode.workspace.onDidOpenTextDocument(update));
+  subscriptions.push(vscode.workspace.onDidOpenTextDocument(open));
   subscriptions.push(vscode.workspace.onDidSaveTextDocument(saved =>
   {
     if (isRepentogon(saved)) vscode.workspace.textDocuments.filter(d => d !== saved && isRepentogon(d)).forEach(schedule);
@@ -173,7 +189,7 @@ function activate(context)
   {
     if (e.affectsConfiguration('zhl.diagnostics')) vscode.workspace.textDocuments.forEach(update);
   }));
-  vscode.workspace.textDocuments.forEach(update);
+  vscode.workspace.textDocuments.forEach(open);
 }
 
 module.exports = { activate, deactivate() {} };

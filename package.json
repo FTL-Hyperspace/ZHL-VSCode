@@ -1,8 +1,8 @@
 {
   "name": "zhl",
-  "displayName": "ZHL Language (FTL Hyperspace)",
+  "displayName": "ZHL Language",
   "description": "Language support for proprietary .zhl files from FTL: Hyperspace and REPENTOGON.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "FTL-Hyperspace",
   "license": "GPL-3.0-or-later",
   "repository": {
@@ -37,7 +37,6 @@
       {
         "id": "zhl",
         "aliases": [
-          "ZHL (FTL Hyperspace)",
           "ZHL",
           "zhl"
         ],

@@ -48,7 +48,7 @@ const registered = {};
 const diagnostics = new Map();
 const vscode = {
   Range,
-  Uri: { file: f => ({ fsPath: f }) },
+  Uri: { file: f => ({ scheme: 'file', fsPath: f }) },
   SymbolKind: { Class: 4, Struct: 22, Enum: 9, Interface: 10, Namespace: 2, Method: 5, Function: 11, Variable: 12, Field: 7, TypeParameter: 25, Constant: 13 },
   DiagnosticSeverity: { Error: 0, Warning: 1 },
   Diagnostic: record('range', 'message', 'severity'),
@@ -64,6 +64,7 @@ const vscode = {
     registerHoverProvider: (s, p) => (registered.hover = p),
     registerDocumentSymbolProvider: (s, p) => (registered.symbols = p),
     registerCompletionItemProvider: (s, p) => (registered.completion = p),
+    setTextDocumentLanguage: (d, id) => (registered.language = [d, id]),
   },
   workspace: {
     textDocuments: [],
@@ -81,7 +82,7 @@ Module._load = function (request, ...rest)
 const file = path.join(__dirname, 'fixtures', 'hyperspace', 'libzhlgen', 'test', 'functions', 'ELF_amd64', '1.6.13', 'Foo.zhl');
 const text = require('fs').readFileSync(file, 'utf8') + '\n".f3c":\nvoid f();\n';
 const lines = text.split('\n');
-const doc = { languageId: 'zhl', uri: { fsPath: file, toString: () => file }, getText: () => text, lineAt: l => ({ text: lines[l] }) };
+const doc = { languageId: 'zhl', uri: { scheme: 'file', fsPath: file, toString: () => file }, getText: () => text, lineAt: l => ({ text: lines[l] }) };
 
 test('activate registers the providers', async () =>
 {
@@ -103,7 +104,7 @@ test('REPENTOGON documents use their own providers', async () =>
   const rfile = path.join(__dirname, 'fixtures', 'repentogon', 'libzhl', 'functions', 'EntityBomb.zhl');
   const rtext = require('fs').readFileSync(rfile, 'utf8') + '\n"5":\nvoid Entity_Bomb::f();\n';
   const rlines = rtext.split('\n');
-  const rdoc = { languageId: 'zhl-repentogon', uri: { fsPath: rfile, toString: () => rfile }, getText: () => rtext, lineAt: l => ({ text: rlines[l] }) };
+  const rdoc = { languageId: 'zhl-repentogon', uri: { scheme: 'file', fsPath: rfile, toString: () => rfile }, getText: () => rtext, lineAt: l => ({ text: rlines[l] }) };
   vscode.workspace.textDocuments = [rdoc];
   require('../src/extension').activate({ subscriptions: [] });
   assert.deepStrictEqual(diagnostics.get(rfile).map(d => d.message), ['Odd number of hex digits: SigScan drops the last one']);
@@ -116,4 +117,14 @@ test('REPENTOGON documents use their own providers', async () =>
   assert.match(def[0].targetUri.fsPath, /Entity\.zhl$/);
   const items = registered.completion.provideCompletionItems(rdoc, { line: rlines.length - 2, character: rlines[rlines.length - 2].indexOf('f()') });
   assert.ok(items.some(i => i.label === '_parent' && i.kind === 4));
+});
+
+test('libzhl/functions without ExtraTypes is vanilla ZHL', () =>
+{
+  const vfile = path.join(__dirname, 'fixtures', 'hyperspace', 'libzhlgen', 'test', 'functions', 'ELF_amd64', '1.6.13', 'Foo.zhl');
+  const vdoc = { languageId: 'zhl-repentogon', uri: { scheme: 'file', fsPath: vfile, toString: () => vfile }, getText: () => '' };
+  registered.language = null;
+  vscode.workspace.textDocuments = [vdoc];
+  require('../src/extension').activate({ subscriptions: [] });
+  assert.deepStrictEqual(registered.language, [vdoc, 'zhl']);
 });
